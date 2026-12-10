@@ -13,6 +13,7 @@ mean_tobit(
   include_equal_upper = include_equal,
   distribution = c("t", "norm"),
   na.rm = TRUE,
+  interval = FALSE,
   ...
 )
 }
@@ -37,23 +38,15 @@ fewer values.}
 \item{na.rm}{A logical value indicating whether \code{NA} values should be
 stripped from \code{x} before the computation proceeds.}
 
+\item{interval}{Is the value known only to lie between \code{lower} and
+\code{upper} (interval-censored)?  One logical value, or one per value of
+\code{x}.  The value of \code{x} is ignored where \code{interval} is
+\code{TRUE}, and may be \code{NA}; \code{include_equal} does not apply.
+An interval with an infinite end is censored at its finite end.}
+
 \item{...}{
   Arguments passed on to \code{\link[stats:optim]{stats::optim}}
   \describe{
-    \item{\code{par}}{Initial values for the parameters to be optimized over.}
-    \item{\code{fn}}{A function to be minimized (or maximized), with first
-   argument the vector of parameters over which minimization is to take
-   place.  It should return a scalar result.}
-    \item{\code{gr}}{A function to return the gradient for the \code{"BFGS"},
-   \code{"CG"} and \code{"L-BFGS-B"} methods.  If it is \code{NULL}, a
-   finite-difference approximation will be used.
-
-   For the \code{"SANN"} method it specifies a function to generate a new
-   candidate point.  If it is \code{NULL} a default Gaussian Markov
-   kernel is used.}
-    \item{\code{method}}{The method to be used. See \sQuote{Details}.  Can be abbreviated.}
-    \item{\code{lower,upper}}{Bounds on the variables for the \code{"L-BFGS-B"}
-   method, or bounds in which to \emph{search} for method \code{"Brent"}.}
     \item{\code{control}}{a \code{\link{list}} of control parameters.  See \sQuote{Details}.}
     \item{\code{hessian}}{Logical. Should a numerically differentiated Hessian
    matrix be returned?}
@@ -61,8 +54,9 @@ stripped from \code{x} before the computation proceeds.}
 }
 \value{
 A 'mean_tobit' object which is a number with attributes for the
-standard deviation (sd) and convergence information in the "message"
-attribute.
+standard deviation (sd), convergence information in the "message"
+attribute, and how the result was reached in the "status" attribute, one
+of \code{tobit_status_codes$status}.
 }
 \description{
 Calculate a censored mean
@@ -70,17 +64,28 @@ Calculate a censored mean
 \details{
 When no values are censored, the ordinary \code{mean()} and
 \code{sd()} are returned.  When there are no uncensored values, the mean
-cannot be estimated and \code{NA} is returned.  When all values are equal
-(and some, but not all, are censored), the mean is that value and the
-standard deviation is \code{NA}.
+cannot be estimated and \code{NA} is returned, unless some are intervals
+and no value lies within every interval and censored range.  When the
+uncensored values are all equal, and every censored range and interval
+includes that value, the likelihood has no maximum: the mean is that value
+and the standard deviation is \code{NA}.
 
 Values of \code{x} must be finite unless they are censored at a finite
 limit (for example, \code{-Inf} with \code{lower = 0}).
+
+With the normal distribution, the log-likelihood of an interval, like that
+of a censored value, is concave in the parameters of Olsen (1978), so the
+estimate is unique.
 }
 \examples{
 # Values at or below 2 are censored (for example, below a limit of
 # quantification)
 mean_tobit(c(2, 2, 3, 5, 6, 8), lower = 2, distribution = "norm")
+# Titers known only to lie between two dilutions
+mean_tobit(
+  rep(NA, 5), lower = c(2, 4, 4, 8, 16), upper = c(4, 8, 8, 16, 32),
+  interval = TRUE, distribution = "norm"
+)
 }
 \references{
 Tobin J. Estimation of Relationships for Limited Dependent
@@ -93,6 +98,8 @@ the Tobit Model. Econometrica. 1978;46(5):1211-1215.
 \seealso{
 Other Censored Descriptive Statistics:
 \code{\link[=geomean_tobit]{geomean_tobit()}},
-\code{\link[=sd_tobit]{sd_tobit()}}
+\code{\link[=sd_tobit]{sd_tobit()}},
+\code{\link{tobit_condition_classes}},
+\code{\link{tobit_status_codes}}
 }
 \concept{Censored Descriptive Statistics}

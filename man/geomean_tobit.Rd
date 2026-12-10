@@ -4,7 +4,7 @@
 \alias{geomean_tobit}
 \title{Calculate the censored geometric mean}
 \usage{
-geomean_tobit(x, lower = 0, upper = Inf, na.rm = TRUE, ...)
+geomean_tobit(x, lower = 0, upper = Inf, na.rm = TRUE, interval = FALSE, ...)
 }
 \arguments{
 \item{x}{A numeric vector}
@@ -13,6 +13,12 @@ geomean_tobit(x, lower = 0, upper = Inf, na.rm = TRUE, ...)
 
 \item{na.rm}{A logical value indicating whether \code{NA} values should be
 stripped from \code{x} before the computation proceeds.}
+
+\item{interval}{Is the value known only to lie between \code{lower} and
+\code{upper} (interval-censored)?  One logical value, or one per value of
+\code{x}.  The value of \code{x} is ignored where \code{interval} is
+\code{TRUE}, and may be \code{NA}; \code{include_equal} does not apply.
+An interval with an infinite end is censored at its finite end.}
 
 \item{...}{
   Arguments passed on to \code{\link{mean_tobit}}
@@ -34,8 +40,9 @@ fewer values.}
 \value{
 A "geomean_tobit" class object (which also has the "mean_tobit"
 class) which is a number with attributes for the standard deviation of
-\code{log(x)} (sd) and convergence information in the "message"
-attribute.
+\code{log(x)} (sd), convergence information in the "message" attribute,
+and how the result was reached in the "status" attribute, one of
+\code{tobit_status_codes$status}.
 }
 \description{
 The geometric mean is calculated as the exponential of the censored mean of
@@ -47,6 +54,8 @@ geomean_tobit(c(2, 2, 3, 5, 6, 8), lower = 2, distribution = "norm")
 \seealso{
 Other Censored Descriptive Statistics:
 \code{\link[=mean_tobit]{mean_tobit()}},
-\code{\link[=sd_tobit]{sd_tobit()}}
+\code{\link[=sd_tobit]{sd_tobit()}},
+\code{\link{tobit_condition_classes}},
+\code{\link{tobit_status_codes}}
 }
 \concept{Censored Descriptive Statistics}
